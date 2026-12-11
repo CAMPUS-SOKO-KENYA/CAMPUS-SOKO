@@ -31,7 +31,7 @@ export default function Signup() {
         email: normalizedEmail,
         password,
         options: {
-          emailRedirectTo: `${(process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\\/$/, "")}/login?confirmed=1`,
+          emailRedirectTo: `${(process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, "")}/login?confirmed=1`,
           data: {
             full_name: name.trim(),
             phone: phone.trim(),
