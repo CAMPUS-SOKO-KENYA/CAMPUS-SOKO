@@ -13,7 +13,7 @@ const demo:Listing[]=[
 ];
 export default function Home(){
  const [items,setItems]=useState<Listing[]>(demo),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[campus,setCampus]=useState(""),[county,setCounty]=useState(""),[configured,setConfigured]=useState(true);
- useEffect(()=>{try{const sb=createClient();sb.from("listings").select("id,title,description,price,category,campus_name,county,image_url,created_at").eq("status","active").order("created_at",{ascending:false}).limit(60).then(({data,error})=>{if(!error&&data)setItems(data as Listing[])}).catch(()=>{});}catch{setConfigured(false)}},[]);
+ useEffect(()=>{try{const sb=createClient();sb.from("listings").select("id,title,description,price,category,campus_name,county,image_url,created_at").eq("status","active").order("created_at",{ascending:false}).limit(60).then(({data,error})=>{if(!error&&data)setItems(data as Listing[])},()=>{});}catch{setConfigured(false)}},[]);
  const filtered=useMemo(()=>items.filter(x=>(x.title+" "+(x.description||"")).toLowerCase().includes(query.toLowerCase())&&(!category||x.category===category)&&(!campus||x.campus_name===campus)&&(!county||x.county===county)),[items,query,category,campus,county]);
  const names=(institutions.universities||[]).map((x:{name:string})=>x.name);
  const counties=institutions.counties||[];
