@@ -13,7 +13,7 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
 create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.profiles where id=auth.uid() and role in ('admin','moderator'));$$;
 alter table public.profiles enable row level security;alter table public.listings enable row level security;alter table public.messages enable row level security;alter table public.favorites enable row level security;alter table public.payment_events enable row level security;
-create policy "Profiles visible to signed-in users" on public.profiles for select to authenticated using(true);
+create policy "Users view own profile and admins view profiles" on public.profiles for select to authenticated using(id=auth.uid() or public.is_admin());
 create policy "Users update own profile" on public.profiles for update to authenticated using(id=auth.uid()) with check(id=auth.uid() and role='student');
 create policy "Active listings public; owners/admins see own" on public.listings for select using(status='active' or seller_id=auth.uid() or public.is_admin());
 create policy "Signed-in users create own listings" on public.listings for insert to authenticated with check(seller_id=auth.uid());
