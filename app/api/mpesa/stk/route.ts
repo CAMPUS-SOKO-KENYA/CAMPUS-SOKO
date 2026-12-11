@@ -5,8 +5,8 @@ export async function POST(request:Request){
  try{
   const sb=await createClient();const {data:{user}}=await sb.auth.getUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
   const body=await request.json() as {phone?:string;amount?:number;listingId?:string};
-  const phone=(body.phone||"").replace(/\\D/g,"");const amount=Math.floor(Number(body.amount));
-  if(!/^254[17]\\d{8}$/.test(phone))return NextResponse.json({error:"Use phone format 2547XXXXXXXX."},{status:400});
+  const phone=(body.phone||"").replace(/\D/g,"");const amount=Math.floor(Number(body.amount));
+  if(!/^254[17]\d{8}$/.test(phone))return NextResponse.json({error:"Use phone format 2547XXXXXXXX."},{status:400});
   if(!Number.isInteger(amount)||amount<1||amount>150000)return NextResponse.json({error:"Amount must be between KSh 1 and 150,000."},{status:400});
   const {MPESA_CONSUMER_KEY:key,MPESA_CONSUMER_SECRET:secret,MPESA_SHORTCODE:shortcode,MPESA_PASSKEY:passkey,MPESA_CALLBACK_URL:callback}=process.env;
   if(!key||!secret||!shortcode||!passkey||!callback)return NextResponse.json({error:"M-Pesa is not configured. Add Daraja credentials to deployment secrets."},{status:503});
